@@ -79,7 +79,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-10rem)] bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1524230507669-3ff94833a84b?q=80&w=2070')"}}>
+    <div className="flex items-center justify-center min-h-[calc(100vh-10rem)] bg-cover bg-center" style={{ backgroundImage: "url('https://images.pexels.com/photos/19448840/pexels-photo-19448840.jpeg')"}}>
        <div className="absolute inset-0 bg-black/50" />
       <Card className="w-full max-w-md shadow-2xl z-10 bg-card/80 backdrop-blur-sm">
         <CardHeader className="text-center">

@@ -166,17 +166,16 @@ export default function FestivalPage() {
     setLoading(true);
     setSearchResults(null);
     try {
-      // Force the query to include "festival" to ensure correct categorization
-      const searchQuery = params.query ? `${params.query} festival` : 'famous festivals';
-      
       const results = await unifiedSearch({ 
-        query: searchQuery, 
-        place: params.place 
+        query: params.query.trim() || 'famous festivals', 
+        place: params.place,
+        category: 'Festival',
       });
+      const festivalResults = results.filter(item => item.category === 'Festival');
 
-      setSearchResults(results);
-      if (results.length === 0) {
-        toast({ title: "No festivals found", description: "We couldn't find anything matching your search. Please try another query." });
+      setSearchResults(festivalResults);
+      if (festivalResults.length === 0) {
+        toast({ title: "No festivals found", description: "We couldn't find any festivals matching your search. Try searching for a festival like Diwali, Holi, or Pongal." });
       }
     } catch (error) {
       console.error(error);

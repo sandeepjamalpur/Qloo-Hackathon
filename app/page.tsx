@@ -99,12 +99,15 @@ export default function Home() {
       category: item.category,
       description: item.description || `An intriguing cultural item titled "${item.name}". Explore its details to learn more.`,
       image: item.image,
-      reviews: [
-        'A truly captivating experience, highly recommended!',
-        'An interesting piece, though it might not be for everyone.',
-        'I found it thought-provoking and beautifully executed.',
-      ],
-      reason: item.reason || "This recommendation is based on your prompt and our analysis of similar cultural items."
+      reviews:
+        Array.isArray(item.reviews) && item.reviews.length > 0
+          ? item.reviews
+          : [
+              `${item.name} is a notable cultural highlight in ${item.state || 'India'}.`,
+              'Live cultural update sourced directly from the web.',
+            ],
+      state: item.state,
+      reason: item.reason || "This recommendation is based on your live web search."
     }));
   };
 
@@ -130,8 +133,8 @@ export default function Home() {
         if (result.recommendations.length === 0) {
             toast({
               variant: 'destructive',
-              title: 'No Recommendations Found',
-              description: "The AI service might be busy. Please try again in a moment.",
+              title: result.error ? 'Search Error' : 'No Results Found',
+              description: result.error || "No live web results matched your search. Please try another prompt.",
             });
         }
       } else {
@@ -244,7 +247,7 @@ export default function Home() {
                     <Loader2 className="animate-spin text-primary" />
                     <p className="text-muted-foreground">Curating your recommendations...</p>
                 </div>
-                <p className="text-xs text-muted-foreground mt-2">Please wait, AI magic can sometimes take up to a minute.</p>
+                <p className="text-xs text-muted-foreground mt-2">Fetching live Indian cultural updates...</p>
             </div>
           ) : recommendations.length > 0 ? (
             <div className="space-y-12">

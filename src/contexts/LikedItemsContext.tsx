@@ -1,9 +1,10 @@
-
 'use client';
 
 import { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
 import type { CulturalItem } from '@/types';
-import { useToast } from "@/hooks/use-toast"
+import { useToast } from '@/hooks/use-toast';
+
+const LIKED_STORAGE_KEY = 'kalaLikedItems';
 
 interface LikedItemsContextType {
   likedItems: CulturalItem[];
@@ -16,44 +17,64 @@ const LikedItemsContext = createContext<LikedItemsContextType | undefined>(undef
 
 export const LikedItemsProvider = ({ children }: { children: ReactNode }) => {
   const [likedItems, setLikedItems] = useState<CulturalItem[]>([]);
-  const [lastAction, setLastAction] = useState<{ type: 'add' | 'remove'; item: CulturalItem } | null>(null);
+  const [hydrated, setHydrated] = useState(false);
   const { toast } = useToast();
 
+  // Load persisted likes from localStorage on client mount
   useEffect(() => {
-    if (lastAction) {
-      if (lastAction.type === 'add') {
-        toast({ title: `Added "${lastAction.item.name}" to your liked list.` });
-      } else {
-        toast({ title: `Removed "${lastAction.item.name}" from your liked list.` });
+    try {
+      const raw = localStorage.getItem(LIKED_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setLikedItems(parsed);
+        }
       }
-      setLastAction(null); // Reset after showing toast
+    } catch {
+      console.warn('Could not read liked items from localStorage.');
+    } finally {
+      setHydrated(true);
     }
-  }, [likedItems, toast, lastAction]);
-
-
-  const addLikedItem = useCallback((item: CulturalItem) => {
-    setLikedItems((prevItems) => {
-      if (prevItems.some(i => i.id === item.id)) {
-        return prevItems;
-      }
-      setLastAction({ type: 'add', item });
-      return [...prevItems, item];
-    });
   }, []);
 
-  const removeLikedItem = useCallback((itemId: string) => {
-    setLikedItems((prevItems) => {
-      const itemToRemove = prevItems.find(i => i.id === itemId);
+  // Persist likes to localStorage whenever they change (after initial hydration)
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(LIKED_STORAGE_KEY, JSON.stringify(likedItems));
+    } catch {
+      console.warn('Could not save liked items to localStorage.');
+    }
+  }, [likedItems, hydrated]);
+
+  const addLikedItem = useCallback(
+    (item: CulturalItem) => {
+      setLikedItems((prevItems) => {
+        if (prevItems.some((i) => i.id === item.id)) {
+          return prevItems;
+        }
+        return [...prevItems, item];
+      });
+      toast({ title: `Added "${item.name}" to your liked list.` });
+    },
+    [toast]
+  );
+
+  const removeLikedItem = useCallback(
+    (itemId: string) => {
+      const itemToRemove = likedItems.find((i) => i.id === itemId);
+      setLikedItems((prevItems) => prevItems.filter((item) => item.id !== itemId));
       if (itemToRemove) {
-        setLastAction({ type: 'remove', item: itemToRemove });
+        toast({ title: `Removed "${itemToRemove.name}" from your liked list.` });
       }
-      return prevItems.filter((item) => item.id !== itemId);
-    });
-  }, []);
+    },
+    [likedItems, toast]
+  );
 
-  const isLiked = useCallback((itemId: string) => {
-    return likedItems.some((item) => item.id === itemId);
-  }, [likedItems]);
+  const isLiked = useCallback(
+    (itemId: string) => likedItems.some((item) => item.id === itemId),
+    [likedItems]
+  );
 
   return (
     <LikedItemsContext.Provider value={{ likedItems, addLikedItem, removeLikedItem, isLiked }}>

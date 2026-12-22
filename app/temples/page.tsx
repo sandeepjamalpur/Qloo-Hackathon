@@ -185,12 +185,13 @@ export default function TemplesPage() {
     try {
       const results = await unifiedSearch({ 
         query: params.query || "famous temples",
-        place: params.place 
+        place: params.place,
+        category: 'Temple',
       });
       const templeResults = results.filter(item => item.category === 'Temple');
       setSearchResults(templeResults);
        if (templeResults.length === 0) {
-        toast({ title: "No results found", description: "We couldn't find anything matching your search. Please try entering a correct name for a food, temple, or festival." });
+        toast({ title: "No temples found", description: "We couldn't find any temples matching your search. Try searching for a temple name or selecting a state." });
       }
     } catch (error) {
       console.error(error);
@@ -228,7 +229,7 @@ export default function TemplesPage() {
                         <Landmark className="mx-auto h-12 w-12 text-muted-foreground" />
                         <h3 className="mt-4 text-lg font-semibold">No Temples Found</h3>
                         <p className="mt-2 text-sm text-muted-foreground">
-                            We couldn't find anything matching your search. Please try entering a correct name for a food, temple, or festival.
+                            We couldn't find any temples matching your search. Please try a temple name or select a state.
                         </p>
                     </div>
                 )}

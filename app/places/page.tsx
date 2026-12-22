@@ -394,12 +394,13 @@ export default function PlacesPage() {
     try {
       const results = await unifiedSearch({ 
         query: params.query || "famous places",
-        place: params.place 
+        place: params.place,
+        category: 'Place',
       });
       const placeResults = results.filter(item => item.category === 'Place');
       setSearchResults(placeResults);
        if (placeResults.length === 0) {
-        toast({ title: "No results found", description: "We couldn't find anything matching your search. Please try another query." });
+        toast({ title: "No places found", description: "We couldn't find any places matching your search. Try searching for a city, monument, fort, or landmark." });
       }
     } catch (error) {
       console.error(error);

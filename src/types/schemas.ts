@@ -45,9 +45,13 @@ export const TransportOptionsSchema = z.object({
 export type TransportOptions = z.infer<typeof TransportOptionsSchema>;
 
 // Schema for unifiedSearch flow
+export const UnifiedSearchCategorySchema = z.enum(['Place', 'Food', 'Temple', 'Festival']);
+export type UnifiedSearchCategory = z.infer<typeof UnifiedSearchCategorySchema>;
+
 export const UnifiedSearchInputSchema = z.object({
   query: z.string().describe("The user's search query (e.g., 'Diwali', 'Paneer Tikka', 'Golden Temple')."),
   place: z.string().optional().describe("An optional state or region in India to narrow down the search."),
   diet: z.enum(['veg', 'non-veg']).optional().describe("An optional dietary preference to filter food results."),
+  category: UnifiedSearchCategorySchema.optional().describe("Strict category filter: only items truly belonging to this category are returned."),
 });
 export type UnifiedSearchInput = z.infer<typeof UnifiedSearchInputSchema>;

@@ -108,7 +108,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
     
     setUser(null);
-    window.location.href = '/login';
+    window.location.href = '/';
   };
 
   const value = {

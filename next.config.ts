@@ -1,9 +1,14 @@
 
 import type {NextConfig} from 'next';
 
-const supabaseHostname = process.env.NEXT_PUBLIC_SUPABASE_URL
-  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
-  : '';
+let supabaseHostname = '';
+if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  try {
+    supabaseHostname = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname;
+  } catch {
+    console.warn('Invalid NEXT_PUBLIC_SUPABASE_URL in environment; skipping image remotePattern.');
+  }
+}
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -18,6 +23,7 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',

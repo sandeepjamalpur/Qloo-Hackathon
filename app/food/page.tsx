@@ -528,12 +528,13 @@ function FoodPageContent() {
             const results = await unifiedSearch({ 
                 query: params.query || 'famous food',
                 place: params.place,
-                diet: params.diet,
+                diet: params.diet === 'veg' || params.diet === 'non-veg' ? params.diet : undefined,
+                category: 'Food',
             });
-            const foodResults = results.filter(item => item.category.toLowerCase() === 'food');
+            const foodResults = results.filter(item => item.category === 'Food');
             setSearchResults(foodResults);
             if (foodResults.length === 0) {
-                toast({ title: "No results found", description: "We couldn't find any food matching your search." });
+                toast({ title: "No food found", description: "We couldn't find any food dishes matching your search. Try searching for a dish like Biryani, Dosa, or Samosa." });
             }
         } catch (error) {
             console.error(error);

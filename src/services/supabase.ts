@@ -1,20 +1,17 @@
 'use server';
 
-import { createSupabaseBrowserClient } from '@/lib/supabase';
-import { createSupabaseServerClient } from '@/lib/supabase-server';
+import { createSupabaseAdminClient, createSupabaseServerClient } from '@/lib/supabase-server';
 
 interface UserProfileData {
-  username: string;
+  username?: string;
   favoriteArtists: string;
   preferredCuisines: string;
   styleInspirations: string;
   currentMood?: string;
 }
 
-// We instantiate the client here, but it could be null if config is missing.
-const supabase = createSupabaseBrowserClient();
-
 export async function createUserProfile(userId: string, data: UserProfileData) {
+  const supabase = await createSupabaseServerClient();
   if (!supabase) {
     console.warn("Supabase is not configured. Skipping profile creation.");
     return;
@@ -39,6 +36,7 @@ export async function createUserProfile(userId: string, data: UserProfileData) {
 }
 
 export async function getUserProfile(userId: string) {
+    const supabase = await createSupabaseServerClient();
     if (!supabase) {
         console.warn("Supabase is not configured. Skipping profile check.");
         return null;
@@ -70,12 +68,12 @@ export async function getUserProfile(userId: string) {
  * @returns The public URL of the uploaded image.
  */
 export async function uploadImageFromUrl(sourceUrl: string, fileName: string): Promise<string> {
-    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const supabaseAdmin = await createSupabaseAdminClient();
+    if (!supabaseAdmin) {
         console.warn("Supabase credentials are not set in .env. Skipping image upload and returning placeholder.");
         return 'https://placehold.co/800x600.png';
     }
-    
-    const supabaseAdmin = await createSupabaseServerClient();
+
     const BUCKET_NAME = 'item-images';
 
     try {

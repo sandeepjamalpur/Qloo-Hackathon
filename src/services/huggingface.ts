@@ -19,7 +19,7 @@ interface QuestionAnsweringOutput {
   answer: string;
 }
 
-const API_URL = 'https://api-inference.huggingface.co/models/deepset/roberta-base-squad2';
+const API_URL = 'https://router.huggingface.co/hf-inference/models/deepset/roberta-base-squad2';
 
 /**
  * Calls the Hugging Face Inference API for question answering.
@@ -28,11 +28,11 @@ const API_URL = 'https://api-inference.huggingface.co/models/deepset/roberta-bas
  * @returns A promise that resolves to the answer from the model.
  */
 export async function queryHuggingFaceQA(question: string, context: string): Promise<string> {
-  const apiKey = process.env.NEXT_PUBLIC_HUGGING_FACE_API_KEY;
+  const apiKey = (process.env.HUGGING_FACE_API_KEY || process.env.NEXT_PUBLIC_HUGGING_FACE_API_KEY)?.trim();
 
   if (!apiKey) {
     console.warn('HUGGING_FACE_API_KEY is not configured. Skipping Hugging Face API call.');
-    return 'Hugging Face API key is not configured. Please add it to your .env file.';
+    return 'Hugging Face API key is not configured. Please add HUGGING_FACE_API_KEY to your .env file.';
   }
 
   try {
